@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaperFrame Studio – A4 DIY 3D Paper Photo Frame Generator</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Free browser-based A4 DIY 3D paper photo frame template generator. Upload your photo, customize the frame, and download a print-ready PDF or high-res PNG — no server, no uploads, 100% private." />
+  <meta name="keywords" content="paper photo frame, DIY frame template, A4 frame printable, 3D paper frame, photo frame PDF, craft template, box frame paper" />
+  <meta name="author" content="PaperFrame Studio" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="PaperFrame Studio – A4 DIY 3D Paper Photo Frame Generator" />
+  <meta property="og:description" content="Design and download print-ready A4 paper photo frame templates entirely in your browser. Photos never leave your device." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://paperstudio.thebuilderprotocol.me" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PaperFrame Studio" />
+  <meta name="twitter:description" content="Free A4 DIY 3D paper photo frame template generator — 100% in-browser, no uploads." />
+
+  <!-- Favicon placeholder -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖼️</text></svg>" />
+
+  <!-- jsPDF via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       APP HEADER
+  ═══════════════════════════════════════════════════════════ -->
+  <header class="app-header">
+    <div class="header-brand">
+      <span class="brand-icon">🖼️</span>
+      <div class="brand-text">
+        <h1>PaperFrame Studio</h1>
+        <span class="brand-tagline">A4 DIY 3D Paper Photo Frame Generator</span>
+      </div>
+    </div>
+    <div class="header-privacy">
+      <span class="privacy-badge">🔒 Photos never leave your device</span>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       MAIN LAYOUT
+  ═══════════════════════════════════════════════════════════ -->
+  <main class="app-layout">
+
+    <!-- ─── LEFT SIDEBAR ─── -->
+    <aside class="sidebar" id="sidebar">
+
+      <!-- Section: Orientation -->
+      <section class="sidebar-section">
+        <h2 class="section-title">📐 Orientation</h2>
+        <div class="btn-group" role="group">
+          <button class="btn-toggle active" id="btn-portrait" aria-pressed="true" title="Portrait A4 (210×297mm)">
+            <span class="btn-icon">📄</span> Portrait
+          </button>
+          <button class="btn-toggle" id="btn-landscape" aria-pressed="false" title="Landscape A4 (297×210mm)">
+            <span class="btn-icon">🗒️</span> Landscape
+          </button>
+        </div>
+      </section>
+
+      <!-- Section: Frame Border -->
+      <section class="sidebar-section">
+        <h2 class="section-title">🪟 Frame Border</h2>
+
+        <label class="ctrl-label">Border Width</label>
+        <div class="btn-group" role="group">
+          <button class="btn-toggle" id="btn-slim" data-border="32" title="Slim 3.2cm border">Slim 3.2cm</button>
+          <button class="btn-toggle active" id="btn-standard" data-border="40" title="Standard 4cm border (4×1cm folds)">4cm ★</button>
+          <button class="btn-toggle" id="btn-deep" data-border="48" title="Deep 4.8cm border">Deep 4.8cm</button>
+        </div>
+
+        <label class="ctrl-label" style="margin-top:14px">Frame Color</label>
+        <div class="color-swatch-grid">
+          <button class="swatch active" id="swatch-white" data-color="#FFFFFF" title="White" aria-label="White frame"></button>
+          <button class="swatch" id="swatch-black" data-color="#1C1C1C" title="Matte Black" aria-label="Matte Black frame"></button>
+          <button class="swatch" id="swatch-kraft" data-color="#B5894A" title="Kraft Brown" aria-label="Kraft Brown frame"></button>
+          <button class="swatch" id="swatch-cream" data-color="#F5EDD6" title="Pastel Cream" aria-label="Pastel Cream frame"></button>
+          <label class="swatch swatch-custom" title="Custom color" aria-label="Custom frame color">
+            <span>🎨</span>
+            <input type="color" id="custom-color-pick" value="#FFFFFF" aria-label="Pick custom frame color" />
+          </label>
+        </div>
+      </section>
+
+      <!-- Section: Photo Upload -->
+      <section class="sidebar-section">
+        <h2 class="section-title">📷 Photo</h2>
+        <div class="drop-zone" id="drop-zone" role="button" tabindex="0" aria-label="Upload photo — drag and drop or click">
+          <span class="drop-icon">⬆️</span>
+          <p class="drop-text">Drag & drop or <strong>click to upload</strong></p>
+          <p class="drop-sub">JPG · PNG · WebP — stays on your device</p>
+          <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" style="display:none" aria-hidden="true" />
+        </div>
+        <button class="btn-secondary" id="btn-clear-photo" style="display:none">✕ Remove Photo</button>
+      </section>
+
+      <!-- Section: Photo Position & Zoom -->
+      <section class="sidebar-section" id="section-photo-controls" style="display:none">
+        <h2 class="section-title">🔍 Crop & Position</h2>
+
+        <label class="ctrl-label" for="slider-zoom">Zoom: <span id="zoom-val">100</span>%</label>
+        <input type="range" class="slider" id="slider-zoom" min="100" max="250" value="100" step="1" aria-label="Photo zoom" />
+
+        <label class="ctrl-label" for="slider-x">Pan X: <span id="panx-val">0</span></label>
+        <input type="range" class="slider" id="slider-x" min="-100" max="100" value="0" step="1" aria-label="Photo horizontal pan" />
+
+        <label class="ctrl-label" for="slider-y">Pan Y: <span id="pany-val">0</span></label>
+        <input type="range" class="slider" id="slider-y" min="-100" max="100" value="0" step="1" aria-label="Photo vertical pan" />
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="chk-mat" checked aria-label="Inner mat padding" />
+          <label for="chk-mat">Inner mat padding</label>
+        </div>
+      </section>
+
+      <!-- Section: Guide Lines -->
+      <section class="sidebar-section">
+        <h2 class="section-title">📏 Guide Lines</h2>
+        <div class="checkbox-row">
+          <input type="checkbox" id="chk-fold-lines" checked aria-label="Show fold lines" />
+          <label for="chk-fold-lines">Show fold lines (dashed)</label>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="chk-cut-lines" checked aria-label="Show cut & miter lines" />
+          <label for="chk-cut-lines">Show cut &amp; miter lines</label>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="chk-corner-tabs" checked aria-label="Show corner tabs" />
+          <label for="chk-corner-tabs">Show corner tabs</label>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="chk-labels" checked aria-label="Show dimension labels" />
+          <label for="chk-labels">Show dimension labels</label>
+        </div>
+      </section>
+
+      <!-- Section: Export -->
+      <section class="sidebar-section">
+        <h2 class="section-title">💾 Export</h2>
+        <button class="btn-primary" id="btn-pdf">
+          <span>📄</span> Download PDF (A4 Print-Ready)
+        </button>
+        <button class="btn-primary btn-secondary-style" id="btn-png">
+          <span>🖼️</span> Download PNG (300 DPI)
+        </button>
+        <div class="print-tip">
+          <span class="tip-icon">💡</span>
+          <div>
+            <strong>Printing Tip:</strong> Select <em>"100% / Actual Size"</em> in your printer dialog. Use <em>180–250 GSM cardstock</em> for a sturdy frame.
+          </div>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- ─── MAIN WORKSPACE ─── -->
+    <div class="workspace" id="workspace">
+
+      <div class="workspace-toolbar">
+        <div class="toolbar-left">
+          <span class="canvas-info" id="canvas-info">Portrait · 210×297mm · 4.0cm border</span>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn-sm" id="btn-instructions" aria-label="Open assembly instructions">📋 Assembly Guide</button>
+          <button class="btn-sm" id="btn-legend" aria-label="Open line legend">🗺️ Legend</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper" id="canvas-wrapper">
+        <canvas id="main-canvas" aria-label="A4 paper frame template preview"></canvas>
+        <div class="canvas-hint" id="canvas-hint">← Upload a photo to begin, or customize the frame template</div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       ASSEMBLY INSTRUCTIONS MODAL
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-instructions" role="dialog" aria-modal="true" aria-labelledby="modal-title-instructions" hidden>
+    <div class="modal-box">
+      <button class="modal-close" id="close-instructions" aria-label="Close instructions">✕</button>
+      <h2 id="modal-title-instructions">📋 Assembly Instructions</h2>
+      <p class="modal-intro">Follow these steps to assemble your 3D paper box frame from the printed template.</p>
+
+      <ol class="steps-list">
+        <li>
+          <strong>Print</strong> the template on <em>180–250 GSM cardstock</em> at <em>100% / Actual Size</em> (no scaling). Check that the outer edge measures exactly 210mm × 297mm.
+        </li>
+        <li>
+          <strong>Score the fold lines</strong> (dashed lines) with a bone folder or blunt tool against a ruler — do <em>not</em> cut them. Score on the front face for valley folds.
+        </li>
+        <li>
+          <strong>Cut along the red solid lines</strong> at the four corners (miter cuts). These diagonal cuts remove the overlapping bulk so the border folds cleanly into a 3D box shape.
+        </li>
+        <li>
+          <strong>Cut out the inner window</strong> along the innermost solid rectangle — this is where your photo will show through.
+        </li>
+        <li>
+          <strong>Fold the border strips</strong> upward along each dashed fold line, working from the innermost score outward. Each strip is 1 cm wide; four strips build up a 4 cm depth.
+        </li>
+        <li>
+          <strong>Interlock the corner tabs</strong> — the small triangular tabs at each corner slot together to hold the 3D box frame rigid. Apply a small dab of PVA glue or double-sided tape for a permanent join.
+        </li>
+        <li>
+          <strong>Insert your photo</strong> from the back, positioning it so it shows through the window. Secure with tape or fold small paper clips behind it.
+        </li>
+        <li>
+          <strong>Optional:</strong> Glue a backing card to the rear to keep the photo flat and add a wall-hanging slot cut at the top-center of the backing.
+        </li>
+      </ol>
+
+      <div class="modal-note">
+        🎨 <strong>Pro Tip:</strong> Print the frame in a contrasting color to your photo for maximum pop — kraft brown or matte black works beautifully with high-contrast photography.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       LEGEND MODAL
+  ═══════════════════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-legend" role="dialog" aria-modal="true" aria-labelledby="modal-title-legend" hidden>
+    <div class="modal-box modal-box-sm">
+      <button class="modal-close" id="close-legend" aria-label="Close legend">✕</button>
+      <h2 id="modal-title-legend">🗺️ Line Legend</h2>
+
+      <div class="legend-grid">
+        <div class="legend-item">
+          <div class="legend-line legend-fold"></div>
+          <div>
+            <strong>Dashed blue lines</strong> — Fold lines (score, don't cut). One per 1 cm segment × 4 segments = 4 cm total border depth.
+          </div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-line legend-cut"></div>
+          <div>
+            <strong>Solid red lines</strong> — Cut lines. The inner window edge and the corner miter diagonal cuts.
+          </div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-line legend-tab"></div>
+          <div>
+            <strong>Dashed orange lines</strong> — Corner tab fold lines. Fold these triangular tabs inward to interlock corners.
+          </div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-line legend-outer"></div>
+          <div>
+            <strong>Thin grey outer line</strong> — Sheet edge / cut-to-size guide. This is the finished A4 boundary.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
+
